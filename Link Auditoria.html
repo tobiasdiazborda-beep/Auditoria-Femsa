@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Auditoría PDV — Femsa Uruguay</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap');
+  :root {
+    --uy-blue:#3E6EB4;--uy-blue2:#1E4E8C;--uy-sun:#F4C430;--uy-sun2:#D4A017;
+    --bg:#EEF2F8;--surface:#FFFFFF;--surface2:#E8EDF5;--border:#C8D4E8;
+    --text:#0F1E35;--text2:#4A5C78;--text3:#8A9BB5;
+    --accent:#3E6EB4;--accent-d:#1E4E8C;--accent-l:#E3EBF8;
+    --gold:#F4C430;--gold-d:#B8920E;--gold-l:#FEF8E0;
+    --danger:#B03A2E;--danger-l:#FCECEA;
+    --radius:10px;--radius-lg:16px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;font-size:15px;line-height:1.5}
+  .app-header{background:linear-gradient(135deg,var(--uy-blue2) 0%,var(--uy-blue) 60%,#5585C8 100%);color:white;position:sticky;top:0;z-index:100;box-shadow:0 2px 12px rgba(30,78,140,.3)}
+  .hstripe{height:5px;background:repeating-linear-gradient(90deg,var(--uy-blue2) 0,var(--uy-blue2) 18px,white 18px,white 36px,var(--uy-blue) 36px,var(--uy-blue) 54px,white 54px,white 72px);opacity:.45}
+  .hinner{padding:11px 14px 10px;display:flex;align-items:center;gap:10px}
+  .hlogo{width:32px;height:32px;flex-shrink:0;background:var(--uy-sun);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:17px;box-shadow:0 0 0 3px rgba(244,196,48,.35)}
+  .htxt{flex:1}.htxt .title{font-size:14px;font-weight:700;letter-spacing:-.01em}.htxt .sub{font-size:11px;opacity:.7;margin-top:1px}
+  .hbtn{background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.3);color:white;border-radius:8px;padding:6px 11px;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;white-space:nowrap}
+  .hbtn:active{background:rgba(255,255,255,.28)}
+  .screen{display:none}.screen.active{display:block}
+  /* HOME */
+  .hwrap{padding:16px 14px 30px}
+  .hhero{background:linear-gradient(135deg,var(--uy-blue2),var(--uy-blue));border-radius:var(--radius-lg);padding:20px;margin-bottom:14px;color:white;position:relative;overflow:hidden}
+  .hhero::before{content:'☀';position:absolute;right:14px;top:50%;transform:translateY(-50%);font-size:68px;opacity:.13;line-height:1}
+  .hhero h2{font-size:19px;font-weight:700;margin-bottom:3px}.hhero p{font-size:13px;opacity:.8;max-width:82%}
+  .srow{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+  .scard{background:var(--surface);border-radius:var(--radius);padding:14px;border:1.5px solid var(--border);text-align:center}
+  .scard .num{font-size:30px;font-weight:700;color:var(--accent);font-family:'DM Mono',monospace}
+  .scard .lbl{font-size:11px;color:var(--text2);margin-top:2px;font-weight:500}
+  .btnp{width:100%;background:linear-gradient(135deg,var(--uy-blue2),var(--uy-blue));color:white;border:none;border-radius:var(--radius);padding:14px;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit;margin-bottom:10px;box-shadow:0 3px 10px rgba(30,78,140,.25)}
+  .btnp:active{opacity:.88}
+  .btns{width:100%;background:var(--surface);color:var(--text);border:1.5px solid var(--border);border-radius:var(--radius);padding:13px;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit;margin-bottom:10px}
+  .btns:active{background:var(--surface2)}
+  .slbl{font-size:11px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.07em;margin:14px 0 8px}
+  .aitem{background:var(--surface);border:1.5px solid var(--border);border-radius:var(--radius);padding:13px 14px;margin-bottom:8px;display:flex;align-items:center;gap:12px;cursor:pointer}
+  .aitem:active{background:var(--surface2)}
+  .adot{width:36px;height:36px;border-radius:10px;background:var(--accent-l);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+  .ainfo{flex:1;min-width:0}.aname{font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ameta{font-size:11px;color:var(--text2);margin-top:1px}
+  .ascore{font-family:'DM Mono',monospace;font-size:16px;font-weight:700;color:var(--accent);flex-shrink:0;background:var(--accent-l);padding:4px 8px;border-radius:7px}
+  .empty{text-align:center;padding:36px 20px;color:var(--text2);font-size:14px;line-height:1.6}
+  /* PROGRESS */
+  .fprog{background:var(--surface);border-bottom:1.5px solid var(--border);padding:10px 14px;position:sticky;top:55px;z-index:90}
+  .prbg{background:var(--border);border-radius:99px;height:5px}
+  .prfill{background:linear-gradient(90deg,var(--uy-blue2),var(--gold));border-radius:99px;height:5px;transition:width .35s cubic-bezier(.4,0,.2,1)}
+  .prlbl{font-size:11px;color:var(--text2);margin-top:5px;font-family:'DM Mono',monospace;font-weight:500}
+  /* SECTION */
+  .scard2{background:var(--surface);margin:12px;border-radius:var(--radius-lg);border:1.5px solid var(--border);overflow:hidden;box-shadow:0 2px 8px rgba(30,78,140,.06)}
+  .shdr{background:linear-gradient(135deg,var(--accent-l),#D0DFFA);padding:12px 16px;display:flex;align-items:center;gap:10px;border-bottom:1.5px solid var(--border)}
+  .snum{background:linear-gradient(135deg,var(--uy-blue2),var(--uy-blue));color:white;width:26px;height:26px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0;box-shadow:0 2px 6px rgba(30,78,140,.3)}
+  .stit{font-size:13px;font-weight:700;color:var(--accent-d);letter-spacing:.03em;text-transform:uppercase}
+  .sbdy{padding:16px}
+  /* FIELDS */
+  .fld{margin-bottom:16px}.fld:last-child{margin-bottom:0}
+  .flbl{font-size:13px;font-weight:600;color:var(--text);margin-bottom:7px;display:block}
+  .flbl.req::after{content:' *';color:var(--danger)}
+  .fhint{font-size:11px;color:var(--text3);margin-top:3px}
+  input[type=text],input[type=number],select,textarea{width:100%;font-family:'DM Sans',sans-serif;font-size:14px;padding:10px 12px;border:1.5px solid var(--border);border-radius:var(--radius);background:var(--surface);color:var(--text);outline:none;transition:border-color .15s,box-shadow .15s;-webkit-appearance:none}
+  input:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(62,110,180,.12)}
+  textarea{resize:vertical;min-height:72px}
+  select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%234A5C78' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:32px}
+  /* RADIO / CHECK */
+  .rwrap,.cwrap{display:flex;flex-direction:column;gap:6px}
+  .ropt,.copt{display:flex;align-items:center;gap:10px;padding:11px 13px;border:1.5px solid var(--border);border-radius:var(--radius);cursor:pointer;font-size:14px;transition:all .15s;background:var(--surface);user-select:none}
+  .ropt.sel{border-color:var(--accent);background:var(--accent-l);color:var(--accent-d);font-weight:600}
+  .copt.sel{border-color:var(--gold-d);background:var(--gold-l);color:#7A5800;font-weight:600}
+  .rcirc{width:19px;height:19px;border-radius:50%;border:2px solid var(--border);flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:all .15s}
+  .ropt.sel .rcirc{border-color:var(--accent);background:var(--accent)}
+  .ropt.sel .rcirc::after{content:'';width:7px;height:7px;border-radius:50%;background:white}
+  .csq{width:19px;height:19px;border-radius:5px;border:2px solid var(--border);flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:all .15s}
+  .copt.sel .csq{border-color:var(--gold-d);background:var(--gold)}
+  .copt.sel .csq::after{content:'✓';font-size:11px;color:#5A3A00;font-weight:800}
+  /* PRODUCT TABLE */
+  .brhdr{background:linear-gradient(90deg,var(--uy-blue2),var(--uy-blue));color:white;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;padding:6px 10px;border-radius:6px;margin:10px 0 4px;display:flex;align-items:center;gap:6px}
+  .brhdr:first-child{margin-top:0}
+  .pscroll{overflow-x:auto;margin:0 -16px;padding:0 16px}
+  .ptbl{width:100%;border-collapse:collapse;font-size:12px;min-width:340px}
+  .ptbl th{font-size:10px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.05em;padding:8px 6px;border-bottom:1.5px solid var(--border);text-align:left;background:var(--surface2)}
+  .ptbl td{padding:7px 6px;border-bottom:1px solid #EEF2F8;vertical-align:middle}
+  .ptbl tr:last-child td{border-bottom:none}
+  .pname{font-size:12px;font-weight:500;line-height:1.3}
+  .pseg{font-size:9px;font-weight:700;padding:2px 5px;border-radius:4px;display:inline-block;margin-top:2px}
+  .sm{background:#E3EBF8;color:#1A4B8C}.sp{background:#EDE9FC;color:#4A2D8C}.se{background:#FEF8E0;color:#7A5800}
+  .ptbl select{font-size:11px;padding:5px 22px 5px 6px;min-width:68px}
+  .ptbl input[type=number]{font-size:12px;padding:5px 4px;width:54px;text-align:center}
+  /* STARS */
+  .stars{display:flex;gap:4px}
+  .starbtn{font-size:32px;background:none;border:none;cursor:pointer;color:var(--border);transition:color .12s,transform .1s;line-height:1;padding:3px}
+  .starbtn.lit{color:var(--gold)}.starbtn:active{transform:scale(1.2)}
+  /* BOTTOM NAV */
+  .fnav{position:fixed;bottom:0;left:0;right:0;background:var(--surface);border-top:1.5px solid var(--border);padding:10px 14px;display:flex;gap:8px;z-index:100;box-shadow:0 -4px 16px rgba(30,78,140,.08)}
+  .nbk{background:var(--surface2);color:var(--text2);border:1.5px solid var(--border);border-radius:var(--radius);padding:13px 16px;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit;flex-shrink:0}
+  .nnx{flex:1;background:linear-gradient(135deg,var(--uy-blue2),var(--uy-blue));color:white;border:none;border-radius:var(--radius);padding:13px;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit;box-shadow:0 3px 10px rgba(30,78,140,.25)}
+  .nnx:active{opacity:.88}
+  .nsv{flex:1;background:linear-gradient(135deg,var(--gold-d),var(--gold));color:#3A2000;border:none;border-radius:var(--radius);padding:13px;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit;box-shadow:0 3px 10px rgba(244,196,48,.3)}
+  /* RESUMEN */
+  .rwrap2{padding:14px;padding-bottom:90px}
+  .rhdr{background:linear-gradient(135deg,var(--uy-blue2) 0%,var(--uy-blue) 60%,#5585C8 100%);color:white;border-radius:var(--radius-lg);padding:20px;margin-bottom:14px;position:relative;overflow:hidden}
+  .rhdr::before{content:'☀';position:absolute;right:14px;bottom:-10px;font-size:70px;opacity:.12;line-height:1}
+  .rhdr .tag{font-size:10px;opacity:.7;text-transform:uppercase;letter-spacing:.08em;font-weight:700}
+  .rhdr h2{font-size:20px;font-weight:700;margin:4px 0 2px}.rhdr p{font-size:13px;opacity:.8}
+  .rscore{font-size:44px;font-weight:700;font-family:'DM Mono',monospace;margin:10px 0 4px}
+  .rstars{font-size:22px}
+  .rsec{background:var(--surface);border:1.5px solid var(--border);border-radius:var(--radius);padding:14px;margin-bottom:10px}
+  .rsec h3{font-size:11px;font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:.06em;margin-bottom:10px;padding-bottom:7px;border-bottom:1px solid var(--surface2)}
+  .rrow{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:6px 0;border-bottom:1px solid #F4F6FA;font-size:13px}
+  .rrow:last-child{border-bottom:none}
+  .rk{color:var(--text2);flex-shrink:0;max-width:45%;font-weight:500}.rv{font-weight:600;text-align:right;max-width:55%}
+  .chip{display:inline-block;font-size:11px;padding:2px 7px;border-radius:99px;background:var(--accent-l);color:var(--accent-d);font-weight:600;margin:1px}
+  .chipw{background:var(--danger-l);color:var(--danger)}
+  /* DOWNLOAD */
+  .dlwrap{padding:18px 14px}
+  .dlcard{background:var(--surface);border:1.5px solid var(--border);border-radius:var(--radius-lg);padding:18px;margin-bottom:12px}
+  .dlcard h3{font-size:15px;font-weight:700;margin-bottom:4px}.dlcard p{font-size:13px;color:var(--text2);margin-bottom:14px;line-height:1.5}
+  /* TOAST */
+  .toast{position:fixed;bottom:88px;left:50%;transform:translateX(-50%);background:var(--text);color:white;padding:10px 20px;border-radius:99px;font-size:13px;font-weight:600;z-index:999;opacity:0;transition:opacity .2s;white-space:nowrap;box-shadow:0 4px 16px rgba(0,0,0,.2)}
+  .toast.show{opacity:1}
+  .g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+</style>
+</head>
+<body>
+
+<div class="app-header">
+  <div class="hstripe"></div>
+  <div class="hinner">
+    <div class="hlogo">☀</div>
+    <div class="htxt">
+      <div class="title">Auditoría PDV · Femsa UY</div>
+      <div class="sub" id="hsub">Gira Uruguay 2025</div>
+    </div>
+    <button class="hbtn" onclick="showScreen('home')" id="btnhome" style="display:none">← Inicio</button>
+    <button class="hbtn" onclick="showScreen('download')">⬇ Exportar</button>
+  </div>
+</div>
+
+<!-- HOME -->
+<div class="screen active" id="screen-home">
+  <div class="hwrap">
+    <div class="hhero">
+      <h2>Bienvenido 👋</h2>
+      <p>Registrá cada PDV durante tu gira. Los datos se guardan en este dispositivo.</p>
+    </div>
+    <div class="srow">
+      <div class="scard"><div class="num" id="stotal">0</div><div class="lbl">PDVs auditados</div></div>
+      <div class="scard"><div class="num" id="sscore">—</div><div class="lbl">Calif. promedio</div></div>
+    </div>
+    <button class="btnp" onclick="startNew()">+ Nueva auditoría</button>
+    <button class="btns" onclick="showScreen('download')">⬇ Exportar datos</button>
+    <div class="slbl">Auditorías registradas</div>
+    <div id="alist">
+      <div class="empty" id="emptyMsg"><div style="font-size:36px;margin-bottom:8px">📋</div>Todavía no hay auditorías.<br>Tocá "Nueva auditoría" para empezar.</div>
+    </div>
+  </div>
+</div>
+
+<!-- FORM -->
+<div class="screen" id="screen-form">
+  <div class="fprog">
+    <div class="prbg"><div class="prfill" id="pfill" style="width:0%"></div></div>
+    <div class="prlbl" id="plbl">Sección 1 de 7</div>
+  </div>
+  <div style="padding-bottom:80px" id="fsecs"></div>
+  <div class="fnav">
+    <button class="nbk" id="btnbk" onclick="prevSec()">← Atrás</button>
+    <button class="nnx" id="btnnx" onclick="nextSec()">Siguiente →</button>
+  </div>
+</div>
+
+<!-- RESUMEN -->
+<div class="screen" id="screen-resumen">
+  <div class="rwrap2" id="rcontent"></div>
+  <div class="fnav" id="rnav">
+    <button class="nbk" onclick="showScreen('home')">← Inicio</button>
+    <button class="nsv" onclick="saveAudit()">Guardar ✓</button>
+  </div>
+</div>
+
+<!-- DOWNLOAD -->
+<div class="screen" id="screen-download">
+  <div class="dlwrap">
+    <div class="dlcard">
+      <h3>📊 Exportar a Excel (CSV)</h3>
+      <p>Todas las auditorías en una tabla. Abrilo en Excel o Google Sheets.</p>
+      <button class="btnp" onclick="exportCSV()">Descargar Excel (.csv)</button>
+    </div>
+    <div class="dlcard">
+      <h3>📄 Exportar resumen en texto</h3>
+      <p>Resumen legible para compartir por WhatsApp o mail.</p>
+      <button class="btnp" style="background:linear-gradient(135deg,var(--gold-d),var(--gold));color:#3A2000;box-shadow:0 3px 10px rgba(244,196,48,.3)" onclick="exportTXT()">Descargar resumen (.txt)</button>
+    </div>
+    <div class="dlcard" style="border-color:#F5C6C2">
+      <h3 style="color:var(--danger)">🗑 Borrar todos los datos</h3>
+      <p>Elimina todas las auditorías. No se puede deshacer.</p>
+      <button class="btns" style="color:var(--danger);border-color:var(--danger)" onclick="clearAll()">Borrar todo</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const BRANDS=[
+  {b:'Alma Mora',p:[{n:'Alma Mora Malbec',s:'Main'},{n:'Alma Mora Cabernet Sauvignon',s:'Main'},{n:'Alma Mora Chardonnay',s:'Main'},{n:'Alma Mora Syrah Rosé',s:'Main'},{n:'Alma Mora Rva Malbec',s:'Premium'},{n:'Alma Mora Rva Cabernet',s:'Premium'}]},
+  {b:'Costa & Pampa',p:[{n:'Costa & Pampa Pinot Noir',s:'Premium'},{n:'Costa & Pampa Chardonnay',s:'Premium'}]},
+  {b:'Dada / Las Moras Art',p:[{n:'Las Moras Dada N°1',s:'Main'},{n:'Las Moras Dada N°3',s:'Main'},{n:'Dada Art Malbec #391',s:'Premium'}]},
+  {b:'Don David',p:[{n:'Don David Rva Malbec',s:'Premium'},{n:'Don David Rva Cabernet',s:'Premium'},{n:'Don David Rva Torrontés',s:'Premium'}]},
+  {b:'El Esteco',p:[{n:'El Esteco Malbec',s:'Premium'},{n:'El Esteco Cabernet',s:'Premium'}]},
+  {b:'Gran Medalla',p:[{n:'Gran Medalla Malbec',s:'Premium'},{n:'Gran Medalla Cabernet',s:'Premium'}]},
+  {b:'Las Moras',p:[{n:'Las Moras Malbec',s:'Main'},{n:'Las Moras Cabernet',s:'Main'},{n:'Las Moras Sauvignon Blanc',s:'Main'},{n:'Las Moras Gran Syrah',s:'Premium'},{n:'Mora Negra Malbec',s:'Premium'}]},
+  {b:'Los Intocables',p:[{n:'Intocables Malbec',s:'Premium'},{n:'Intocables Cabernet Sauvignon',s:'Premium'}]},
+  {b:'Medalla',p:[{n:'Medalla Malbec',s:'Premium'},{n:'Medalla Cabernet',s:'Premium'},{n:'Medalla Chardonnay',s:'Premium'}]},
+  {b:'Navarro Correas',p:[{n:'NC Col. Privada Malbec',s:'Premium'},{n:'NC Col. Privada Cabernet',s:'Premium'},{n:'NC Col. Privada Chardonnay',s:'Premium'},{n:'NC Reserva Malbec',s:'Premium'},{n:'NC Rva Cabernet',s:'Premium'},{n:'NC Spark Extra Brut',s:'Espumante'},{n:'NC Spark Brut Mal Rosé',s:'Espumante'}]},
+  {b:'Origen',p:[{n:'Origen Malbec',s:'Main'},{n:'Origen Cabernet',s:'Main'}]},
+  {b:'Tesoro',p:[{n:'Tesoro Malbec',s:'Premium'},{n:'Tesoro Cabernet Sauvignon',s:'Premium'}]},
+  {b:'Trapiche Varietal',p:[{n:'Trapiche Malbec',s:'Main'},{n:'Trapiche Cabernet',s:'Main'},{n:'Trapiche Sauvignon Blanc',s:'Main'},{n:'Trapiche Chardonnay',s:'Main'},{n:'Trapiche Rosé',s:'Main'},{n:'Trapiche Medalla Blend',s:'Premium'}]},
+  {b:'Trapiche Reserva',p:[{n:'Trapiche Rva Malbec',s:'Premium'},{n:'Trapiche Rva Cabernet',s:'Premium'},{n:'Trapiche Rva Chardonnay',s:'Premium'}]},
+];
+const ALLP=[];BRANDS.forEach(b=>b.p.forEach(p=>ALLP.push({...p,brand:b.b})));
+const ALLB=BRANDS.map(b=>b.b);
+const SECS=[
+  {n:'0',t:'Identificación del PDV'},
+  {n:'1',t:'Distribución'},
+  {n:'2',t:'Surtido activo'},
+  {n:'3',t:'Exhibición adicional'},
+  {n:'4',t:'Cordero Piel de Lobo'},
+  {n:'5',t:'Competencia'},
+  {n:'6',t:'Evaluación general'},
+];
+
+let audits=JSON.parse(localStorage.getItem('fa')||'[]');
+let ca={},cs=0;
+function save(){localStorage.setItem('fa',JSON.stringify(audits))}
+
+function showScreen(name){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById('screen-'+name).classList.add('active');
+  document.getElementById('btnhome').style.display=name==='home'?'none':'';
+  const sub={home:'Gira Uruguay 2025',download:'Exportar',form:'Nueva auditoría',resumen:'Resumen'};
+  document.getElementById('hsub').textContent=sub[name]||'';
+  if(name==='home')updateHome();
+  window.scrollTo(0,0);
+}
+
+function updateHome(){
+  document.getElementById('stotal').textContent=audits.length;
+  if(audits.length){const avg=audits.reduce((a,b)=>a+(b.score||0),0)/audits.length;document.getElementById('sscore').textContent=avg.toFixed(1)+'/5';}
+  else document.getElementById('sscore').textContent='—';
+  const list=document.getElementById('alist');
+  list.querySelectorAll('.aitem').forEach(e=>e.remove());
+  document.getElementById('emptyMsg').style.display=audits.length?'none':'';
+  const ic={'H&S (Hiper & Super)':'🏪','Autoservicios':'🛒','Almacenes':'🏬'};
+  [...audits].reverse().forEach((a,ri)=>{
+    const idx=audits.length-1-ri;
+    const el=document.createElement('div');el.className='aitem';
+    el.innerHTML=`<div class="adot">${ic[a.canal]||'📍'}</div><div class="ainfo"><div class="aname">${a.nombre||'PDV sin nombre'}</div><div class="ameta">${a.canal||''}</div></div><div class="ascore">${a.score?a.score+'/5':'—'}</div>`;
+    el.onclick=()=>viewAudit(idx);list.appendChild(el);
+  });
+}
+
+function startNew(){ca={productos:{},dist_opts:[],tipo_exhib:[],exhib_marcas:[],cpl_var:[]};cs=0;buildForm();showScreen('form');}
+
+function buildForm(){
+  const w=document.getElementById('fsecs');w.innerHTML='';
+  SECS.forEach((sec,i)=>{
+    const d=document.createElement('div');d.className='scard2';d.id='sec'+i;d.style.display=i===0?'':'none';
+    d.innerHTML=`<div class="shdr"><div class="snum">${sec.n}</div><div class="stit">${sec.t}</div></div><div class="sbdy" id="bd${i}"></div>`;
+    w.appendChild(d);
+    [bS0,bS1,bS2,bS3,bS4,bS5,bS6][i](document.getElementById('bd'+i));
+  });
+  updProg();
+}
+
+const f=(lbl,req,html,hint)=>`<div class="fld"><label class="flbl${req?' req':''}">${lbl}</label>${html}${hint?`<div class="fhint">${hint}</div>`:''}</div>`;
+const ti=(id,ph)=>`<input type="text" id="${id}" placeholder="${ph||''}" oninput="ca['${id}']=this.value">`;
+const ni=(id,ph)=>`<input type="number" id="${id}" placeholder="${ph||'0'}" min="0" oninput="ca['${id}']=this.value">`;
+const sel=(id,opts)=>`<select id="${id}" onchange="ca['${id}']=this.value"><option value="">Seleccionar…</option>${opts.map(o=>`<option>${o}</option>`).join('')}</select>`;
+const ta=(id,ph)=>`<textarea id="${id}" placeholder="${ph||''}" oninput="ca['${id}']=this.value"></textarea>`;
+
+function radio(nm,opts){return`<div class="rwrap">${opts.map(o=>`<div class="ropt" onclick="selR('${nm}','${o}',this)"><div class="rcirc"></div><span>${o}</span></div>`).join('')}</div>`;}
+function checks(nm,opts){return`<div class="cwrap">${opts.map(o=>`<div class="copt" onclick="togC('${nm}','${o}',this)"><div class="csq"></div><span>${o}</span></div>`).join('')}</div>`;}
+
+function selR(nm,val,el){el.closest('.rwrap').querySelectorAll('.ropt').forEach(e=>e.classList.remove('sel'));el.classList.add('sel');ca[nm]=val;}
+function togC(nm,val,el){el.classList.toggle('sel');if(!ca[nm])ca[nm]=[];const i=ca[nm].indexOf(val);if(i>-1)ca[nm].splice(i,1);else ca[nm].push(val);}
+
+function bS0(b){b.innerHTML=f('Tipo de canal','req',sel('canal',['Autoservicios','Almacenes','H&S (Hiper & Super)']))+f('Nombre del PDV / Cadena','req',ti('nombre','ej. Disco Montevideo Centro'));}
+
+function bS1(b){b.innerHTML=`<div class="fld"><label class="flbl req">Tipo de distribución (seleccioná todas las que apliquen)</label>${checks('dist_opts',['Por boca (entrega directa)','Por CD (depósito central)','Mixto','No sabe'])}</div>${f('Observaciones de distribución','',ta('obs_dist','Quiebres recientes, problemas logísticos...'))}`.trim();}
+
+function bS2(b){
+  const sc={Main:'sm',Premium:'sp',Espumante:'se'};
+  let h=`<div class="pscroll"><table class="ptbl"><thead><tr><th>Producto</th><th>Presente</th><th>Frentes</th><th>Precio $</th></tr></thead><tbody>`;
+  let pi=0;
+  BRANDS.forEach(br=>{
+    h+=`<tr><td colspan="4" style="padding:0"><div class="brhdr">🍷 ${br.b}</div></td></tr>`;
+    br.p.forEach(p=>{
+      const i=pi++;
+      h+=`<tr><td><div class="pname">${p.n}</div><span class="pseg ${sc[p.s]}">${p.s}</span></td><td><select onchange="sp(${i},'pres',this.value)"><option value="">—</option><option>Sí</option><option>No</option><option>Dep.</option></select></td><td><input type="number" min="0" max="20" placeholder="0" style="width:52px;text-align:center;font-size:12px;padding:5px 4px" onchange="sp(${i},'frentes',this.value)"></td><td><input type="number" min="0" placeholder="0" style="width:64px;text-align:center;font-size:12px;padding:5px 4px" onchange="sp(${i},'precio',this.value)"></td></tr>`;
+    });
+  });
+  h+=`</tbody></table></div>`;
+  b.innerHTML=h;
+}
+function sp(i,k,v){if(!ca.productos)ca.productos={};if(!ca.productos[i])ca.productos[i]={name:ALLP[i].n,brand:ALLP[i].brand};ca.productos[i][k]=v;}
+
+function bS3(b){
+  b.innerHTML=f('¿Hay exhibición adicional fuera de góndola?','req',radio('exhib',['Sí','No']))+
+  f('Tipo de exhibición','',checks('tipo_exhib',['Puntera','Isla','Exhibidor','Pilas']))+
+  `<div class="fld"><label class="flbl">¿Qué marcas están en exhibición adicional?</label>${checks('exhib_marcas',ALLB)}</div>`+
+  f('¿Hay material POP?','req',radio('pop',['Sí','No']));
+}
+
+function bS4(b){
+  b.innerHTML=f('¿Está presente Cordero Piel de Lobo?','req',radio('cpl_pres',['Sí','No']))+
+  f('Varietales presentes','',checks('cpl_var',['Malbec','Cabernet Sauvignon','Chardonnay','Blend / Otro']))+
+  `<div class="g2">${f('Frentes','',ni('cpl_frentes','0'))}${f('Precio ($UYU)','',ni('cpl_precio','0'))}</div>`;
+}
+
+function bS5(b){b.innerHTML=f('¿Qué hace la competencia y cuál es?','',ta('competencia','ej. Norton Malbec en puntera con precio promocional, Zuccardi con isla...'));}
+
+function bS6(b){
+  b.innerHTML=f('Calificación general del PDV (1–5)','req',
+    '<div class="stars" id="stars">'+[1,2,3,4,5].map(n=>`<button class="starbtn" data-v="${n}" onclick="setStar(${n})">★</button>`).join('')+'</div>')+
+  f('Principales oportunidades detectadas','',ta('oportunidades','ej. Negociar exhibición Alma Mora, más frentes Trapiche Reserva...'))+
+  f('Compromisos / acciones acordadas','',ta('compromisos','ej. El encargado va a reponer Trapiche Malbec el martes...'));
+}
+
+function setStar(n){ca.score=n;document.querySelectorAll('.starbtn').forEach(b=>b.classList.toggle('lit',parseInt(b.dataset.v)<=n));}
+
+function updProg(){
+  const pct=(cs/(SECS.length-1))*100;
+  document.getElementById('pfill').style.width=pct+'%';
+  document.getElementById('plbl').textContent=`Sección ${cs+1} de ${SECS.length} — ${SECS[cs].t}`;
+  document.getElementById('btnbk').style.visibility=cs===0?'hidden':'';
+  document.getElementById('btnnx').textContent=cs===SECS.length-1?'Ver resumen →':'Siguiente →';
+}
+
+function collectSec(){
+  const sec=document.getElementById('sec'+cs);if(!sec)return;
+  sec.querySelectorAll('input[type=text],input[type=number],textarea,select').forEach(el=>{if(el.id)ca[el.id]=el.value;});
+}
+function nextSec(){
+  collectSec();
+  if(cs<SECS.length-1){document.getElementById('sec'+cs).style.display='none';cs++;document.getElementById('sec'+cs).style.display='';updProg();window.scrollTo(0,0);}
+  else{buildRes();showScreen('resumen');}
+}
+function prevSec(){
+  collectSec();
+  if(cs>0){document.getElementById('sec'+cs).style.display='none';cs--;document.getElementById('sec'+cs).style.display='';updProg();window.scrollTo(0,0);}
+}
+
+function buildRes(){
+  collectSec();
+  const a=ca;
+  const stars='★'.repeat(a.score||0)+'☆'.repeat(5-(a.score||0));
+  const pres=Object.values(a.productos||{}).filter(p=>p.pres==='Sí');
+  const aus=Object.values(a.productos||{}).filter(p=>p.pres==='No');
+  let h=`<div class="rhdr"><div class="tag">Resumen de auditoría</div><h2>${a.nombre||'PDV sin nombre'}</h2><p>${a.canal||''}</p><div class="rscore">${a.score||'—'}/5</div><div class="rstars">${stars}</div></div>`;
+  h+=rs('Identificación',[['Canal',a.canal],['PDV',a.nombre]]);
+  h+=rs('Distribución',[['Tipo',(a.dist_opts||[]).join(', ')],['Observaciones',a.obs_dist]]);
+  if(pres.length)h+=rs('Surtido presente',[['En góndola',pres.map(p=>`<span class="chip">${p.name}</span>`).join(' ')]]);
+  if(aus.length)h+=rs('Ausentes',[['Sin presencia',aus.map(p=>`<span class="chip chipw">${p.name}</span>`).join(' ')]]);
+  h+=rs('Exhibición adicional',[['¿Hay exhibición?',a.exhib],['Tipo',(a.tipo_exhib||[]).join(', ')],['Marcas',(a.exhib_marcas||[]).map(x=>`<span class="chip">${x}</span>`).join(' ')],['Material POP',a.pop]]);
+  h+=rs('Cordero Piel de Lobo',[['Presente',a.cpl_pres],['Varietales',(a.cpl_var||[]).join(', ')],['Frentes / Precio',a.cpl_frentes?`${a.cpl_frentes} frentes${a.cpl_precio?' — $'+a.cpl_precio:''}` :'']]);
+  if(a.competencia)h+=rs('Competencia',[['Observaciones',a.competencia]]);
+  h+=rs('Evaluación',[['Calificación',`${a.score||'—'}/5  ${stars}`],['Oportunidades',a.oportunidades],['Compromisos',a.compromisos]]);
+  document.getElementById('rcontent').innerHTML=h;
+}
+function rs(tit,rows){
+  const v=rows.filter(r=>r[1]&&r[1]!=='');if(!v.length)return'';
+  return`<div class="rsec"><h3>${tit}</h3>${v.map(r=>`<div class="rrow"><span class="rk">${r[0]}</span><span class="rv">${r[1]}</span></div>`).join('')}</div>`;
+}
+
+function saveAudit(){ca.id=Date.now();ca.savedAt=new Date().toISOString();audits.push(ca);save();showToast('✓ Auditoría guardada');setTimeout(()=>showScreen('home'),700);}
+
+function viewAudit(idx){
+  ca=JSON.parse(JSON.stringify(audits[idx]));buildRes();
+  document.getElementById('rnav').innerHTML=`<button class="nbk" onclick="showScreen('home')">← Inicio</button><button class="nbk" style="flex:1;background:var(--danger-l);color:var(--danger);border-color:var(--danger);font-weight:700" onclick="delAudit(${idx})">🗑 Borrar</button>`;
+  showScreen('resumen');
+}
+function delAudit(idx){if(confirm('¿Borrar esta auditoría?')){audits.splice(idx,1);save();showToast('Auditoría eliminada');showScreen('home');}}
+
+function exportCSV(){
+  if(!audits.length){showToast('No hay auditorías');return;}
+  const pcols=ALLP.map(p=>[`${p.brand}—${p.n} (pres)`,`${p.brand}—${p.n} (frentes)`,`${p.brand}—${p.n} ($)`]).flat();
+  const hdrs=['Canal','PDV','Distribución','Obs. distribución',...pcols,'Exhibición adicional','Tipo exhibición','Marcas exhibición','Material POP','CPL presente','CPL varietales','CPL frentes','CPL precio $','Competencia','Calificación','Oportunidades','Compromisos'];
+  const rows=audits.map(a=>{
+    const pv=ALLP.map((_,i)=>{const pr=(a.productos||{})[i]||{};return[pr.pres||'',pr.frentes||'',pr.precio||''];}).flat();
+    return[a.canal||'',a.nombre||'',(a.dist_opts||[]).join('; '),a.obs_dist||'',...pv,a.exhib||'',(a.tipo_exhib||[]).join('; '),(a.exhib_marcas||[]).join('; '),a.pop||'',a.cpl_pres||'',(a.cpl_var||[]).join('; '),a.cpl_frentes||'',a.cpl_precio||'',a.competencia||'',a.score||'',a.oportunidades||'',a.compromisos||''].map(v=>'"'+String(v).replace(/"/g,'""')+'"');
+  });
+  const csv=[hdrs.map(h=>`"${h}"`).join(','),...rows.map(r=>r.join(','))].join('\n');
+  dl('auditoria_femsa_uy.csv','\uFEFF'+csv,'text/csv');showToast('✓ Excel descargado');
+}
+
+function exportTXT(){
+  if(!audits.length){showToast('No hay auditorías');return;}
+  let t='AUDITORÍAS PDV — FEMSA URUGUAY\n================================\n\n';
+  audits.forEach((a,i)=>{
+    t+=`PDV ${i+1}: ${a.nombre||'Sin nombre'} | ${a.canal||''}\n`;
+    t+=`  Distribución: ${(a.dist_opts||[]).join(', ')||'—'}\n`;
+    const pres=Object.values(a.productos||{}).filter(p=>p.pres==='Sí').map(p=>p.name);
+    if(pres.length)t+=`  Surtido: ${pres.join(', ')}\n`;
+    t+=`  Exhibición: ${a.exhib||'—'} | POP: ${a.pop||'—'}\n`;
+    t+=`  CPL: ${a.cpl_pres||'—'}\n`;
+    if(a.competencia)t+=`  Competencia: ${a.competencia}\n`;
+    t+=`  Calificación: ${a.score||'—'}/5\n`;
+    if(a.oportunidades)t+=`  Oportunidades: ${a.oportunidades}\n`;
+    if(a.compromisos)t+=`  Compromisos: ${a.compromisos}\n\n`;
+  });
+  dl('auditoria_femsa_uy.txt',t,'text/plain');showToast('✓ Resumen descargado');
+}
+
+function dl(name,content,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([content],{type}));a.download=name;a.click();}
+function clearAll(){if(confirm('¿Borrar TODAS las auditorías?')){audits=[];save();updateHome();showToast('Datos eliminados');showScreen('home');}}
+function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2200);}
+
+updateHome();
+</script>
+</body>
+</html>
